@@ -2,8 +2,8 @@ export const PRO_PRICE_USD = "1.49";
 export const PRO_PRICE_LABEL = `$${PRO_PRICE_USD}`;
 export const PRO_REGULAR_LABEL = "$9";
 
-// Set to your live Payhip / Ko-fi product URL once published.
-export const CHECKOUT_URL = "";
+// Live Payhip checkout URL
+export const CHECKOUT_URL = "https://payhip.com/b/yPVcZ";
 
 export const STORAGE_KEY = "codereel_studio_v2";
 export const LEGACY_STORAGE_KEY = "codereel_studio_v1";
