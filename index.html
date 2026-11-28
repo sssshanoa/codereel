@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CodeReel — Frame-Accurate Code &amp; Terminal Demo Studio</title>
+  <meta name="description" content="Turn code snippets, git diffs, and terminal commands into crisp frame-accurate 60fps demo videos in your browser. Zero uploads, 100% local." />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">CR</div>
+        <div class="brand-text">
+          <span class="brand-name">CodeReel</span>
+          <span class="brand-tag">Local-First Code Demo Studio</span>
+        </div>
+        <span id="planBadge" class="plan-pill free">Free Edition</span>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="btnUnlockModal" class="btn btn-ghost" type="button">
+          Unlock Pro ($1.49)
+        </button>
+        <button id="btnCopyPng" class="btn btn-ghost" type="button" title="Copy current frame as PNG">
+          Copy PNG
+        </button>
+        <button id="btnSnapshot" class="btn btn-secondary" type="button">
+          Export PNG
+        </button>
+        <button id="btnExportVideo" class="btn btn-primary" type="button">
+          Export Video (.webm)
+        </button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <aside class="sidebar">
+        <div class="panel-tabs" role="tablist">
+          <button class="tab-btn active" data-tab="scenes" type="button">Scenes</button>
+          <button class="tab-btn" data-tab="style" type="button">Style</button>
+          <button class="tab-btn" data-tab="motion" type="button">Motion</button>
+        </div>
+
+        <section id="tab-scenes" class="tab-panel active">
+          <div class="section-header">
+            <h3>1-Click Templates</h3>
+          </div>
+          <div id="templateGrid" class="template-grid"></div>
+
+          <div class="section-header">
+            <h3>Scenes</h3>
+            <button id="btnAddScene" class="btn btn-xs btn-secondary" type="button">+ Add Scene</button>
+          </div>
+          <div id="sceneList" class="scene-list"></div>
+
+          <div class="form-group">
+            <label for="sceneTitle">Window Title</label>
+            <input id="sceneTitle" type="text" placeholder="e.g. demo.ts or zsh" />
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="sceneLang">Language</label>
+              <select id="sceneLang">
+                <option value="javascript">JavaScript / TS</option>
+                <option value="python">Python</option>
+                <option value="bash">Terminal / Bash</option>
+                <option value="diff">Git Diff</option>
+                <option value="json">JSON</option>
+                <option value="rust">Rust</option>
+                <option value="go">Go</option>
+                <option value="sql">SQL</option>
+                <option value="yaml">YAML</option>
+                <option value="html">HTML / CSS</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="sceneMode">Animation</label>
+              <select id="sceneMode">
+                <option value="terminal">Smart Terminal</option>
+                <option value="typewriter">Typewriter</option>
+                <option value="line">Line by Line</option>
+                <option value="instant">Instant Reveal</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="sceneCode">Code / Terminal Content</label>
+            <textarea id="sceneCode" rows="9" spellcheck="false"></textarea>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="sceneDuration">Hold (sec)</label>
+              <input id="sceneDuration" type="number" min="0.5" max="15" step="0.5" value="2.5" />
+            </div>
+            <div class="form-group">
+              <label for="sceneFocusLine">Spotlight Lines (e.g. 4 or 4-6)</label>
+              <input id="sceneFocusLine" type="text" placeholder="0 = off" value="0" />
+            </div>
+          </div>
+
+          <div class="project-io">
+            <button id="btnImportProject" class="btn btn-xs btn-secondary" type="button">Import .json</button>
+            <button id="btnExportProject" class="btn btn-xs btn-secondary" type="button">Export .json</button>
+            <input id="projectFileInput" type="file" accept=".json,application/json" class="hidden" />
+          </div>
+        </section>
+
+        <section id="tab-style" class="tab-panel">
+          <div class="form-group">
+            <label>Aspect Ratio</label>
+            <div id="aspectGrid" class="chip-grid"></div>
+          </div>
+
+          <div class="form-group">
+            <label>Editor Theme</label>
+            <div id="themeGrid" class="swatch-grid"></div>
+          </div>
+
+          <div class="form-group">
+            <label>Backdrop Gradient</label>
+            <div id="backdropGrid" class="swatch-grid"></div>
+          </div>
+
+          <div class="form-group">
+            <label for="windowStyle">Window Chrome</label>
+            <select id="windowStyle">
+              <option value="macos">macOS Traffic Lights</option>
+              <option value="minimal">Minimal Flat Border</option>
+              <option value="retro">Retro Terminal (Pro)</option>
+            </select>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="fontSizeRange">Font Size: <span id="fontSizeVal">18</span>px</label>
+              <input id="fontSizeRange" type="range" min="13" max="28" value="18" />
+            </div>
+            <div class="form-group">
+              <label for="paddingRange">Padding: <span id="paddingVal">72</span>px</label>
+              <input id="paddingRange" type="range" min="24" max="140" value="72" />
+            </div>
+          </div>
+
+          <label class="toggle-row">
+            <input id="toggleLineNumbers" type="checkbox" checked />
+            <span>Show line numbers</span>
+          </label>
+          <label class="toggle-row">
+            <input id="toggleLangBadge" type="checkbox" checked />
+            <span>Show header language &amp; scene badge</span>
+          </label>
+          <label class="toggle-row">
+            <input id="toggleGrid" type="checkbox" checked />
+            <span>Show subtle studio dot grid</span>
+          </label>
+          <label class="toggle-row">
+            <input id="toggleWatermark" type="checkbox" checked />
+            <span>Show corner watermark (Pro removes)</span>
+          </label>
+        </section>
+
+        <section id="tab-motion" class="tab-panel">
+          <div class="form-group">
+            <label for="typingSpeed">Typing Speed: <span id="typingSpeedVal">42</span> chars/sec</label>
+            <input id="typingSpeed" type="range" min="15" max="120" value="42" />
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="cursorStyle">Cursor Style</label>
+              <select id="cursorStyle"></select>
+            </div>
+            <div class="form-group">
+              <label for="transitionStyle">Scene Transition</label>
+              <select id="transitionStyle"></select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="exportQuality">Export Resolution</label>
+            <select id="exportQuality">
+              <option value="720p">720p HD 30fps (Free)</option>
+              <option value="1080p">1080p Full HD 60fps (Pro)</option>
+              <option value="2160p">4K Ultra HD 60fps (Pro)</option>
+            </select>
+          </div>
+
+          <label class="toggle-row">
+            <input id="toggleSound" type="checkbox" />
+            <span>Synthesize mechanical keystroke audio</span>
+          </label>
+
+          <label class="toggle-row">
+            <input id="toggleZoom" type="checkbox" checked />
+            <span>Subtle camera breathing &amp; entrance zoom</span>
+          </label>
+
+          <div class="pro-callout">
+            <div class="pro-callout-head">
+              <h4>CodeReel Pro — $1.49</h4>
+              <span class="price-tag">Early-Bird</span>
+            </div>
+            <p class="pro-callout-note">
+              Priced near payment fees while validating v1. Price goes up after launch.
+            </p>
+            <ul>
+              <li>Frame-exact 1080p &amp; 4K 60fps exports (no watermark)</li>
+              <li>All 10 themes, 10 mesh backdrops &amp; Retro chrome</li>
+              <li>Offline pre-unlocked `.zip` + commercial license</li>
+            </ul>
+            <button id="btnGetProSide" class="btn btn-primary btn-full" type="button">
+              Get Pro Bundle — $1.49 One-Time
+            </button>
+          </div>
+        </section>
+      </aside>
+
+      <section class="stage-area">
+        <div class="canvas-wrapper">
+          <canvas id="previewCanvas" width="1280" height="720"></canvas>
+          <div id="exportOverlay" class="export-overlay hidden" aria-live="polite">
+            <div class="export-card">
+              <div class="spinner"></div>
+              <div id="exportEngineBadge" class="engine-badge">WebCodecs Frame-Exact</div>
+              <p id="exportStatusText">Rendering frames...</p>
+              <div class="progress-track">
+                <div id="exportProgressBar" class="progress-fill"></div>
+              </div>
+              <button id="btnCancelExport" class="btn btn-xs btn-secondary cancel-export-btn" type="button">
+                Cancel Export
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="transport-bar">
+          <div class="transport-controls">
+            <button id="btnPlayPause" class="btn btn-primary" type="button">Pause</button>
+            <button id="btnRestart" class="btn btn-ghost" type="button">Restart</button>
+            <button id="btnLoadPreset" class="btn btn-ghost" type="button">Reset Demo</button>
+          </div>
+
+          <div class="scrubber-wrap">
+            <span id="sceneCounter" class="scene-counter">Scene 1/3</span>
+            <input id="timelineScrubber" type="range" min="0" max="1000" value="0" />
+            <span id="timeReadout" class="time-readout">0.0s / 0.0s</span>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="proModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="proModalTitle">
+    <div class="modal-card">
+      <button id="btnCloseModal" class="modal-close" type="button" aria-label="Close">&times;</button>
+      <div class="modal-title-row">
+        <h2 id="proModalTitle">CodeReel Pro — $1.49 One-Time</h2>
+        <span class="price-tag">Launch Validation Price</span>
+      </div>
+      <p class="modal-sub">
+        Pay once (barely covers payment processing fees while validating v1 — price rises to $9 later). Zero subscription, 100% local in your browser.
+      </p>
+
+      <div class="modal-columns">
+        <div class="modal-box">
+          <h3>What's Included</h3>
+          <ul>
+            <li>Watermark-free <strong>1080p &amp; 4K 60fps</strong> WebCodecs exports</li>
+            <li>All <strong>10 Editor Themes</strong> &amp; <strong>10 Mesh Backdrops</strong></li>
+            <li>Retro Terminal chrome &amp; unlimited scene timelines</li>
+            <li>Pre-unlocked Offline Pro Bundle (<code>.zip</code>)</li>
+            <li>Commercial License for SaaS launches, docs &amp; client demos</li>
+          </ul>
+          <a id="checkoutLink" class="btn btn-primary btn-full" href="#checkout" target="_blank" rel="noopener noreferrer">
+            Buy Pro Pack ($1.49)
+          </a>
+          <p class="checkout-note" id="checkoutNote">
+            Instant download &amp; license key after checkout.
+          </p>
+        </div>
+
+        <div class="modal-box">
+          <h3>Activate License Key</h3>
+          <p class="small-muted">Already purchased? Paste your CodeReel Pro key below to unlock Pro features in this browser.</p>
+          <input id="licenseInput" type="text" placeholder="CRPRO-XXXX-XXXX-XXXX" />
+          <button id="btnActivateKey" class="btn btn-secondary btn-full" type="button">
+            Activate Key
+          </button>
+          <p id="licenseFeedback" class="feedback-msg"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script type="module" src="src/app.js"></script>
+</body>
+</html>
